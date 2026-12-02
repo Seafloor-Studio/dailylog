@@ -3,8 +3,6 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-        <item android:id="@+id/bulkAdd"
-            android:title="@string/bulk_add_shortcuts" />
         <item android:id="@+id/exportShortcuts"
             android:title="@string/export_shortcuts" />
         <item android:id="@+id/importShortcuts"
