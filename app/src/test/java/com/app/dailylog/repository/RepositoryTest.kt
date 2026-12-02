@@ -276,7 +276,7 @@ class RepositoryTest {
     @Test
     fun isLabelValid_whenTheListHasNotLoadedYet() {
         // No observer on this instance, so its LiveData has never emitted and its value is
-        // null. That is the state a bulk add hits when it runs before Room's first emission,
+        // null. That is the state a restore hits when it runs before Room's first emission,
         // and it used to throw NullPointerException from inside isLabelValid.
         val beforeFirstEmission = Repository(context)
         assertTrue(beforeFirstEmission.isLabelValid("anything"))
