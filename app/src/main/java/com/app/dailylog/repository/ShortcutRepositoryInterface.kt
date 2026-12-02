@@ -72,7 +72,7 @@ interface ShortcutRepositoryInterface {
     }
 
     fun cleanUpText(text: String): String {
-        // Commas are the field separator in the bulk-add format. If a shortcut's text value
+        // Commas are the field separator in a CSV row. If a shortcut's text value
         // contains a comma, the user must wrap it in quotes (standard CSV escaping) so the
         // parser doesn't treat that comma as a field boundary. A simple split-on-comma parser
         // leaves those surrounding quotes in place, so we strip them here to recover the

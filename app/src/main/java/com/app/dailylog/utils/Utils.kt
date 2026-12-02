@@ -10,14 +10,10 @@ import java.time.format.DateTimeFormatter
 
 interface DetermineBuildInterface {
     fun isOreoOrGreater(): Boolean
-    fun isROrGreater(): Boolean
 }
 object DetermineBuild: DetermineBuildInterface {
     override fun isOreoOrGreater(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-    }
-    override fun isROrGreater(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     }
 }
 

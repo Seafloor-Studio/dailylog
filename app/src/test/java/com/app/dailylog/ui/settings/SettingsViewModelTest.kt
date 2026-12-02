@@ -86,15 +86,6 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `test repository called when bulkAddShortcuts called`(): Unit = runBlocking {
-        `when`(buildMock.isOreoOrGreater()).thenReturn(false)
-        settingsViewModel = SettingsViewModel(repository, buildMock, { _: String -> }, testDispatcher)
-        val shortcut = listOf(arrayOf("hello,hello,1,TEXT"))
-        settingsViewModel!!.bulkAddShortcuts(shortcut)
-        verify(repository).bulkAddShortcuts(shortcut)
-    }
-
-    @Test
     fun `test repository called when addShortcut called`(): Unit = runBlocking {
         `when`(buildMock.isOreoOrGreater()).thenReturn(false)
         settingsViewModel = SettingsViewModel(repository, buildMock, { _: String -> }, testDispatcher)
