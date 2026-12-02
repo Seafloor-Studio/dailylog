@@ -29,7 +29,6 @@ class SettingsFragment(
     private val openAppearanceSettings: () -> Unit = {},
 ) : Fragment(),
     AddShortcutDialogFragment.AddShortcutDialogListener,
-    BulkAddShortcutsDialogFragment.BulkAddListener,
     EditShortcutDialogFragment.EditShortcutDialogListener,
     ShortcutDialogListener {
 
@@ -87,10 +86,6 @@ class SettingsFragment(
                 )
             addDialog.show(childFragmentManager, "fragment_add_shortcut")
         }
-        binding.addShortcutButton.setOnLongClickListener {
-            bulkAddShortcuts()
-            return@setOnLongClickListener true
-        }
         binding.settingsToolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
@@ -143,14 +138,6 @@ class SettingsFragment(
                 }
             }
         }
-
-    private fun bulkAddShortcuts() {
-        val addBulkDialog: BulkAddShortcutsDialogFragment =
-            BulkAddShortcutsDialogFragment.newInstance(
-                viewModel.createShortcutDialogViewModel()
-            )
-        addBulkDialog.show(childFragmentManager, "fragment_bulk_add")
-    }
 
     private fun selectImportFileLegacyCSV() {
         val intent =
@@ -223,7 +210,6 @@ class SettingsFragment(
 
     private fun onMenuItem(menuItem: MenuItem): Boolean {
         when (menuItem.itemId) {
-            R.id.bulkAdd -> bulkAddShortcuts()
             R.id.exportShortcuts -> selectExportFile()
             R.id.importShortcuts -> selectImportFile()
             R.id.importShortcutsLegacy -> selectImportFileLegacyCSV()
@@ -293,10 +279,6 @@ class SettingsFragment(
             cursor,
             type
         )
-    }
-
-    override fun onBulkAddShortcuts(info: List<Array<String>>) {
-        viewModel.bulkAddShortcuts(info)
     }
 
     override fun onFinishEditShortcutDialog(

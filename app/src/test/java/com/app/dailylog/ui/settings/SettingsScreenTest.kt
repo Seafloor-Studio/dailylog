@@ -264,32 +264,6 @@ class SettingsScreenTest : AppRobolectricTest() {
     }
 
     @Test
-    fun bulkAdd_addsValidLines() {
-        openSettings().use { scenario ->
-            scenario.onActivity { activity ->
-                activity.findViewById<View>(R.id.addShortcutButton).performLongClick()
-                idleUntil(500) { false }
-                val dialog = activity.dialog("fragment_bulk_add")
-                dialog.type(R.id.bulkInput, "Third,three,0,TEXT\nFourth,four,2,TEXT")
-                dialog.click(R.id.btnSaveBulkShortcut)
-                val added = activity.shortcuts().associate { it.label to it.value }
-                assertEquals("three", added["Third"])
-                assertEquals("four", added["Fourth"])
-            }
-        }
-    }
-
-    @Test
-    fun menuBulkAdd_opensDialog() {
-        openSettings().use { scenario ->
-            scenario.onActivity { activity ->
-                activity.chooseMenuItem(R.id.bulkAdd)
-                assertTrue(activity.dialog("fragment_bulk_add").isAdded)
-            }
-        }
-    }
-
-    @Test
     fun exportThenImportJson_roundTripsThroughFilePicker() {
         val exported = File(context.filesDir, "shortcuts.json")
         openSettings().use { scenario ->
@@ -327,6 +301,23 @@ class SettingsScreenTest : AppRobolectricTest() {
                 activity.answerFilePicker(Uri.fromFile(csv))
                 idleUntil { activity.repository.getAllShortcuts().value.orEmpty().size == 3 }
                 assertTrue(activity.shortcuts().any { it.label == "Third" })
+            }
+        }
+        csv.delete()
+    }
+
+    @Test
+    fun importLegacyCsv_withACursorPastTheText_addsNothingAndSaysWhy() {
+        val csv = File(context.filesDir, "bad.csv").apply { writeText("\"Third\",\"three\",\"99\",\"TEXT\"\n") }
+        openSettings().use { scenario ->
+            scenario.onActivity { activity ->
+                activity.shortcuts()
+                activity.chooseMenuItem(R.id.importShortcutsLegacy)
+                activity.answerFilePicker(Uri.fromFile(csv))
+                assertTrue(idleUntil { activity.supportFragmentManager.findFragmentByTag("error") != null })
+                val error = activity.supportFragmentManager.findFragmentByTag("error")!!
+                assertTrue(error.requireArguments().getString("message")!!.contains("cursor"))
+                assertEquals(listOf("First", "Second"), activity.shortcuts().map { it.label })
             }
         }
         csv.delete()
