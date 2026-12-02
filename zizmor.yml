@@ -7,3 +7,8 @@ rules:
       # issue; it never checks out or runs code from the branch that triggered it, and it only
       # fires for main.
       - red-main.yml
+      # claude.yml answers "@claude" in issue and pull request comments, and issue_comment is the
+      # only trigger that reports those. The Claude action stops unless the commenter has write
+      # access to this repository (allowed_non_write_users is not set), the job's permissions are
+      # read-only, and it checks out main without keeping credentials, never a pull request's code.
+      - claude.yml
