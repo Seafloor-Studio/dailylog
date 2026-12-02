@@ -18,7 +18,7 @@ Each fragment takes a pre-constructed ViewModel (not a factory lookup) passed fr
 `Repository` implements `RepositoryInterface`, which composes:
 
 - **`FileRepositoryInterface`** — reads/writes the user's log file via Android `ContentResolver` (URI-based access). Uses MD5 hashing to implement smart save (skip if unchanged). After a failed read it refuses every save until a read succeeds, so a blank editor is never written over the file. File URI and cursor index are stored in `SharedPreferences`.
-- **`ShortcutRepositoryInterface`** — CRUD operations against `ShortcutDao` (Room). Shortcuts have a `position` field for ordering; drag-to-reorder updates all positions. Bulk add validates each row (unique label, non-empty text, valid cursor index, valid type).
+- **`ShortcutRepositoryInterface`** — CRUD operations against `ShortcutDao` (Room). Shortcuts have a `position` field for ordering; drag-to-reorder updates all positions. A restore validates each row (unique label, non-empty text, valid cursor index, valid type).
 
 ## Shortcut System
 
@@ -37,7 +37,7 @@ JSON export format (v3.1.0+): `{ "schemaVersion": N, "shortcuts": [...] }`. Lega
 | `MainActivity.kt` | Fragment orchestration, startup migration warning |
 | `repository/Repository.kt` | Concrete repository; wires together file + shortcut interfaces |
 | `repository/FileRepositoryInterface.kt` | File read/write, smart save via MD5 hash |
-| `repository/ShortcutRepositoryInterface.kt` | Shortcut CRUD, bulk add, validation, export rows |
+| `repository/ShortcutRepositoryInterface.kt` | Shortcut CRUD, adding restored rows, validation, export rows |
 | `repository/Shortcut.kt` | `Shortcut` entity + `ShortcutDao` + `ShortcutType` |
 | `repository/ShortcutDatabase.kt` | Room database definition |
 | `utils/ShortcutUtils.kt` | Datetime token replacement at insert time |

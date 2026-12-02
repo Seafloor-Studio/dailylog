@@ -44,14 +44,6 @@ class SettingsViewModel(
         repository.updateShortcut(id, label, text, cursor, position, type)
     }
 
-    fun bulkAddShortcuts(shortcutsData: List<Array<String>>) = viewModelScope.launch(dispatcher) {
-        try {
-            repository.bulkAddShortcuts(shortcutsData)
-        } catch (ex: Exception) {
-            ex.message?.let { showToastOnActivity(it) }
-        }
-    }
-
     fun addShortcut(label: String, text: String, cursor: Int, type: String) = viewModelScope.launch(dispatcher) {
         repository.addShortcut(label, text, cursor, type)
     }

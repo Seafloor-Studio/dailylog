@@ -136,10 +136,8 @@ It will prompt you to select a place to create the JSON file.
 "Restore shortcuts" in the same menu imports shortcuts from a JSON file. The JSON file should contain your shortcuts in the proper format. If you want to make a JSON file from scratch, I recommend first making a few shortcuts in the app, exporting that file, and then looking at the file as you design your own.
 
 There is also an option to import from the legacy CSV format ("Restore an old CSV backup") which will be removed in a future version.
-## Bulk add shortcuts
-The other option is to use the bulk add feature. This shows you a text box and allows you to type in values. You don't need to wrap everything in quotes, but you do still need to follow the label, text, cursorIndex, shortcutType order.
 
-If a shortcut's text contains a comma, wrap the text in quotes, e.g. `Greeting,"hello, world",5,TEXT`. Labels can't contain commas in bulk add; use the single add dialog for those.
+To add many shortcuts at once, write them into a JSON file and use "Restore shortcuts": it adds the file's shortcuts to the ones you already have. If a label in the file is already in use, nothing is added and the app tells you which entry is the problem.
 
 # Privacy
 DailyLog has no accounts, ads, analytics or crash reporting, declares no Android permissions, and contains no networking code. The full [privacy policy](docs/PRIVACY.md) says what it keeps and where.
