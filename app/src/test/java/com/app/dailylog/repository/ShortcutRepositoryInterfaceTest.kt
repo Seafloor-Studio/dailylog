@@ -125,7 +125,7 @@ class ShortcutRepositoryInterfaceTest : TestCase() {
     }
 
     // Regression test for off-by-one bug in cleanUpText (text.length-2 → text.length-1).
-    // When a bulk-add row has a comma-containing value wrapped in quotes, cleanUpText strips
+    // When a CSV row has a comma-containing value wrapped in quotes, cleanUpText strips
     // the quotes before cursor validation. The bug made it strip one extra character, so a
     // cursor pointing to the last position of the real text was rejected as out of bounds.
     fun testValidateShortcutRowQuotedCommaTextWithCursorAtEnd() {

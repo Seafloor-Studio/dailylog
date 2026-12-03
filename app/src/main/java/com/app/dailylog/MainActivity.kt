@@ -12,7 +12,6 @@ import com.app.dailylog.repository.Repository
 import com.app.dailylog.ui.log.LogFragment
 import com.app.dailylog.ui.log.LogViewModel
 import com.app.dailylog.ui.settings.AddShortcutDialogFragment
-import com.app.dailylog.ui.settings.BulkAddShortcutsDialogFragment
 import com.app.dailylog.ui.settings.EditShortcutDialogFragment
 import com.app.dailylog.ui.settings.ShortcutDialogViewModel
 import com.app.dailylog.ui.settings.AppearanceSettingsFragment
@@ -67,7 +66,6 @@ class MainActivity : AppCompatActivity() {
                 AppearanceSettingsFragment::class.java -> AppearanceSettingsFragment(getSettingsViewModel())
                 AddShortcutDialogFragment::class.java -> AddShortcutDialogFragment(ShortcutDialogViewModel(repository))
                 EditShortcutDialogFragment::class.java -> EditShortcutDialogFragment(ShortcutDialogViewModel(repository))
-                BulkAddShortcutsDialogFragment::class.java -> BulkAddShortcutsDialogFragment(ShortcutDialogViewModel(repository))
                 else -> super.instantiate(classLoader, className)
             }
     }
