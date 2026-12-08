@@ -150,8 +150,7 @@ interface FileRepositoryInterface {
             return fileData
         } catch (ex: Exception) {
             lastReadFailed = true
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG)
-                .show()
+            Toast.makeText(context, R.string.log_not_read, Toast.LENGTH_LONG).show()
         }
         return ""
     }
@@ -207,11 +206,9 @@ interface FileRepositoryInterface {
             openFileDescriptor?.close()
             updateLastSavedHash(contents)
             true
-        } catch (ex: IllegalArgumentException) {
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
-            false
         } catch (ex: Exception) {
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
+            // Fixed text: a provider's exception message usually carries the file's URI or name.
+            Toast.makeText(context, R.string.log_not_saved, Toast.LENGTH_LONG).show()
             false
         }
     }
@@ -230,12 +227,8 @@ interface FileRepositoryInterface {
             fileStream.close()
             openFileDescriptor?.close()
             true
-        } catch (ex: IllegalArgumentException) {
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
-            false
         } catch (ex: Exception) {
-            print(ex.stackTrace)
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.shortcuts_not_written, Toast.LENGTH_LONG).show()
             false
         }
     }
@@ -254,12 +247,8 @@ interface FileRepositoryInterface {
             fileStream.close()
             openFileDescriptor?.close()
             results
-        } catch (ex: IllegalArgumentException) {
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
-            null
         } catch (ex: Exception) {
-            print(ex.stackTrace)
-            Toast.makeText(context, ex.toString(), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, R.string.shortcuts_not_read, Toast.LENGTH_LONG).show()
             null
         }
     }

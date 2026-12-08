@@ -1,6 +1,7 @@
 package com.app.dailylog.ui.settings
 
 import android.net.Uri
+import com.app.dailylog.repository.ImportRowException
 import com.app.dailylog.repository.RepositoryInterface
 import com.app.dailylog.repository.Shortcut
 import com.app.dailylog.utils.DetermineBuildInterface
@@ -198,6 +199,41 @@ class SettingsViewModelTest {
         vm.importShortcuts(uri)
         testDispatcher.scheduler.advanceUntilIdle()
         verify(repository).importShortcutsFromJson(uri)
+    }
+
+    @Test
+    fun `importShortcuts that can't open the file shows fixed text, not the URI`(): Unit = runBlocking {
+        `when`(buildMock.isOreoOrGreater()).thenReturn(true)
+        val toastMessages = mutableListOf<String>()
+        val vm = SettingsViewModel(repository, buildMock, { msg -> toastMessages.add(msg) }, testDispatcher)
+        doThrow(SecurityException("Permission Denial: reading content://com.example.docs/shortcuts.json"))
+            .`when`(repository).importShortcutsFromJson(uri)
+        vm.importShortcuts(uri)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(IMPORT_FILE_NOT_READ), toastMessages)
+    }
+
+    @Test
+    fun `importShortcutsLegacy that fails shows fixed text, not the exception's`(): Unit = runBlocking {
+        `when`(buildMock.isOreoOrGreater()).thenReturn(true)
+        val toastMessages = mutableListOf<String>()
+        val vm = SettingsViewModel(repository, buildMock, { msg -> toastMessages.add(msg) }, testDispatcher)
+        doThrow(SecurityException("Permission Denial: reading content://com.example.docs/old.csv"))
+            .`when`(repository).importShortcuts(uri)
+        vm.importShortcutsLegacy(uri)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(IMPORT_FILE_NOT_READ), toastMessages)
+    }
+
+    @Test
+    fun `importShortcuts with a bad row shows what is wrong with it`(): Unit = runBlocking {
+        `when`(buildMock.isOreoOrGreater()).thenReturn(true)
+        val toastMessages = mutableListOf<String>()
+        val vm = SettingsViewModel(repository, buildMock, { msg -> toastMessages.add(msg) }, testDispatcher)
+        doThrow(ImportRowException("Line 2: text cannot be empty")).`when`(repository).importShortcutsFromJson(uri)
+        vm.importShortcuts(uri)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf("Line 2: text cannot be empty"), toastMessages)
     }
 
     @Test
