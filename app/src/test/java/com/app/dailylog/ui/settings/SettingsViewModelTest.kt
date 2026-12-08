@@ -214,6 +214,18 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `importShortcutsLegacy that fails shows fixed text, not the exception's`(): Unit = runBlocking {
+        `when`(buildMock.isOreoOrGreater()).thenReturn(true)
+        val toastMessages = mutableListOf<String>()
+        val vm = SettingsViewModel(repository, buildMock, { msg -> toastMessages.add(msg) }, testDispatcher)
+        doThrow(SecurityException("Permission Denial: reading content://com.example.docs/old.csv"))
+            .`when`(repository).importShortcuts(uri)
+        vm.importShortcutsLegacy(uri)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertEquals(listOf(IMPORT_FILE_NOT_READ), toastMessages)
+    }
+
+    @Test
     fun `importShortcuts with a bad row shows what is wrong with it`(): Unit = runBlocking {
         `when`(buildMock.isOreoOrGreater()).thenReturn(true)
         val toastMessages = mutableListOf<String>()

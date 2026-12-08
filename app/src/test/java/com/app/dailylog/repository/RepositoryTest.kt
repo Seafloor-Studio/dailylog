@@ -357,6 +357,13 @@ class RepositoryTest {
     }
 
     @Test
+    fun csvExport_failure_toastDoesNotShowTheUri() {
+        val uri = "content://com.example.nowhere/document/shortcuts.csv"
+        assertFalse(repository.exportShortcuts(Uri.parse(uri), listOf(listOf("a", "one", "0", "TEXT"))))
+        assertToastWithoutUri(com.app.dailylog.R.string.shortcuts_not_written, uri)
+    }
+
+    @Test
     fun csvImport_ofMissingFile_returnsNull() {
         val uri = Uri.fromFile(File(context.filesDir, "nope.csv"))
         assertNull(repository.importShortcutValuesFromCSV(uri))
