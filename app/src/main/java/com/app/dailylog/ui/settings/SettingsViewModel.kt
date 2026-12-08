@@ -2,6 +2,7 @@ package com.app.dailylog.ui.settings
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import com.app.dailylog.repository.ImportRowException
 import androidx.lifecycle.*
 import com.app.dailylog.repository.RepositoryInterface
 import com.app.dailylog.repository.Shortcut
@@ -124,8 +125,11 @@ class SettingsViewModel(
         if (build.isOreoOrGreater()) {
             try {
                 repository.importShortcuts(uri)
-            } catch(ex: java.lang.Exception) {
-                ex.message?.let { showToastOnActivity(it) }
+            } catch (ex: ImportRowException) {
+                showToastOnActivity(ex.message.orEmpty())
+            } catch (ex: Exception) {
+                // Not the exception's own text: opening the file fails with its URI in the message.
+                showToastOnActivity(IMPORT_FILE_NOT_READ)
             }
         } else {
             showToastOnActivity("Need OS of Oreo or greater to import from CSV")
@@ -137,8 +141,11 @@ class SettingsViewModel(
         if (build.isOreoOrGreater()) {
             try {
                 repository.importShortcutsFromJson(uri)
-            } catch(ex: java.lang.Exception) {
-                ex.message?.let { showToastOnActivity(it) }
+            } catch (ex: ImportRowException) {
+                showToastOnActivity(ex.message.orEmpty())
+            } catch (ex: Exception) {
+                // Not the exception's own text: opening the file fails with its URI in the message.
+                showToastOnActivity(IMPORT_FILE_NOT_READ)
             }
         } else {
             showToastOnActivity("Need OS of Oreo or greater to import from CSV")
@@ -149,3 +156,5 @@ class SettingsViewModel(
         return ShortcutDialogViewModel(repository)
     }
 }
+
+const val IMPORT_FILE_NOT_READ = "Couldn't read that shortcuts file."
