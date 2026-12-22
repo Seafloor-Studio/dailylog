@@ -292,6 +292,21 @@ class SettingsScreenTest : AppRobolectricTest() {
     }
 
     @Test
+    fun exportJson_thatCantBeWritten_saysSoInsteadOfSuccess() {
+        val unwritable = File(context.filesDir, "no-such-folder/shortcuts.json")
+        openSettings().use { scenario ->
+            scenario.onActivity { activity ->
+                activity.shortcuts()
+                activity.chooseMenuItem(R.id.exportShortcuts)
+                activity.answerFilePicker(Uri.fromFile(unwritable))
+                idleUntil { ShadowToast.getTextOfLatestToast() != null }
+                assertEquals(EXPORT_FAILED, ShadowToast.getTextOfLatestToast())
+                assertFalse(unwritable.exists())
+            }
+        }
+    }
+
+    @Test
     fun importLegacyCsv_addsShortcuts() {
         val csv = File(context.filesDir, "legacy.csv").apply { writeText("\"Third\",\"three\",\"0\",\"TEXT\"\n") }
         openSettings().use { scenario ->

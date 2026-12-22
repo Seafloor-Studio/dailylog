@@ -144,10 +144,7 @@ class SettingsViewModelTest {
         // throw one from it. exportShortcuts catches Exception, so either reaches the catch.
         doThrow(RuntimeException("Export failed")).`when`(repository).exportShortcutsAsJson(uri)
         val error = settingsViewModel.exportShortcuts()
-        assertNotNull(error)
-        // The exception's own message, not just the "Error:" prefix: asserting only the prefix
-        // is what let this pass while it read "Error: kotlin.Unit".
-        assertTrue(error!!.message!!, error.message!!.contains("Export failed"))
+        assertEquals(EXPORT_FAILED, error?.message)
     }
 
     @Test
