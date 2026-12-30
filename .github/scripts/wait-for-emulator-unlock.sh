@@ -37,4 +37,10 @@ for i in $(seq 150); do
   sleep 2
 done
 echo "Emulator not ready after 5 minutes: $user, ce_available=$ce, sdcard=$sdcard, resumed=$resumed" >&2
+# On some runner hosts the API 23 image's zygote segfaults on every fork, so no app (the setup
+# wizard included) ever reaches the screen. Say so, since it looks like a hang otherwise (#164).
+crashes=$(grep -cE '>>> zygote(64)? <<<' emulator-logcat.txt 2>/dev/null || true)
+if [ "${crashes:-0}" -gt 0 ]; then
+  echo "Emulator apps crashed at start: $crashes native crashes in zygote (see emulator-logcat.txt)" >&2
+fi
 exit 1
