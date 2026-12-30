@@ -107,11 +107,9 @@ class SettingsViewModel(
         if (build.isOreoOrGreater()) {
             try {
                 this.exportFileUri?.let { repository.exportShortcutsAsJson(it) }
-            } catch(ex: Exception) {
-                // printStackTrace() returns Unit, so this message used to read "Error:
-                // kotlin.Unit". message is null for some exceptions, hence the class name as a
-                // fallback: a type name is still something to search for, "null" is not.
-                return Error("Error: ${ex.message ?: ex.javaClass.simpleName}")
+            } catch (ex: Exception) {
+                // Not the exception's own text: opening the file fails with its URI in the message.
+                return Error(EXPORT_FAILED)
             }
         } else {
             return Error("Need OS of Oreo or greater to export to JSON")
@@ -149,3 +147,5 @@ class SettingsViewModel(
         return ShortcutDialogViewModel(repository)
     }
 }
+
+const val EXPORT_FAILED = "Couldn't save the shortcuts file. Nothing was exported."
