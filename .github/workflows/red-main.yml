@@ -52,7 +52,9 @@ jobs:
             cause='an SDK package failed to unzip while the runner was installing it'
           elif grep -q 'DELETE_FAILED_INTERNAL_ERROR' log.txt; then
             cause='a leftover install could not be removed, so the test APK never went on'
-          elif grep -q 'Timeout waiting for emulator to boot' log.txt; then
+          elif grep -q 'Emulator apps crashed at start' log.txt; then
+            cause="the emulator's own apps crashed at start, so nothing ever came on screen"
+          elif grep -qE 'Timeout waiting for emulator to boot|Emulator not ready after 5 minutes' log.txt; then
             cause='the emulator never finished booting'
           elif grep -q 'Instrumentation run failed due to Process crashed' log.txt; then
             cause='the instrumentation process crashed'
