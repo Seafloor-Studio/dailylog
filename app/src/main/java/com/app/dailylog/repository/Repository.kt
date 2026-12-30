@@ -129,11 +129,12 @@ class Repository(override val context: Context): RepositoryInterface {
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun exportShortcutsAsJson(uri: Uri) {
-        shortcutLiveData.value?.let { shortcuts ->
-            val schemaVersion = getDatabaseSchemaVersion()
-            val jsonContent = JsonShortcutUtils.exportShortcutsAsJson(shortcuts, schemaVersion)
-            exportShortcutsAsJson(uri, jsonContent)
-        }
+        // Room fills this only once something observes it; until then there is nothing to write,
+        // and the caller must not report a backup that doesn't exist.
+        val shortcuts = shortcutLiveData.value
+            ?: throw IllegalStateException("Shortcuts haven't loaded yet")
+        val jsonContent = JsonShortcutUtils.exportShortcutsAsJson(shortcuts, getDatabaseSchemaVersion())
+        writeJsonFile(uri, jsonContent)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -150,18 +151,11 @@ class Repository(override val context: Context): RepositoryInterface {
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun exportShortcutsAsJson(uri: Uri, jsonContent: String) {
-        try {
-            val openFileDescriptor = context.contentResolver.openFileDescriptor(uri, "rwt")
-            val fileDescriptor = openFileDescriptor?.fileDescriptor
-            val fileStream = FileOutputStream(fileDescriptor)
-            fileStream.write(jsonContent.toByteArray())
-            fileStream.close()
-            openFileDescriptor?.close()
-        } catch (ex: IllegalArgumentException) {
-            ex.printStackTrace()
-        } catch (ex: Exception) {
-            ex.printStackTrace()
+    private fun writeJsonFile(uri: Uri, jsonContent: String) {
+        val descriptor = context.contentResolver.openFileDescriptor(uri, "rwt")
+            ?: throw FileNotFoundException("The provider returned no file")
+        descriptor.use {
+            FileOutputStream(it.fileDescriptor).use { stream -> stream.write(jsonContent.toByteArray()) }
         }
     }
 

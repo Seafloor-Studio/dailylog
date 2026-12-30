@@ -338,6 +338,14 @@ class RepositoryTest {
     }
 
     @Test
+    fun jsonExport_toAFileThatCantBeOpened_throws() {
+        val unwritable = File(context.filesDir, "no-such-folder/shortcuts.json")
+        assertThrows(FileNotFoundException::class.java) {
+            repository.exportShortcutsAsJson(Uri.fromFile(unwritable))
+        }
+    }
+
+    @Test
     fun jsonExport_withNoShortcuts_importsNothing() = runBlocking {
         repository.exportShortcutsAsJson(Uri.fromFile(exportFile))
         repository.importShortcutsFromJson(Uri.fromFile(exportFile))
