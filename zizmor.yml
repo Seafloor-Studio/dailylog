@@ -8,7 +8,9 @@ rules:
       # fires for main.
       - red-main.yml
       # claude.yml answers "@claude" in issue and pull request comments, and issue_comment is the
-      # only trigger that reports those. The Claude action stops unless the commenter has write
-      # access to this repository (allowed_non_write_users is not set), the job's permissions are
-      # read-only, and it checks out main without keeping credentials, never a pull request's code.
+      # only trigger that reports those. What makes it safe is the Claude action's own check: it
+      # stops unless the commenter has write access to this repository (allowed_non_write_users
+      # is not set). It checks out main, never a pull request's code. The job's `permissions:`
+      # are not the limit on the agent: without a `github_token` input the action trades for the
+      # Claude app's token, which can write contents, pull requests and issues.
       - claude.yml
