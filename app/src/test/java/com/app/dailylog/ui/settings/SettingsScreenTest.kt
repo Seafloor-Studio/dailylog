@@ -286,6 +286,9 @@ class SettingsScreenTest : AppRobolectricTest() {
                 activity.answerFilePicker(Uri.fromFile(exported))
                 idleUntil { activity.repository.getAllShortcuts().value.orEmpty().size == 2 }
                 assertEquals(listOf("First", "Second"), activity.shortcuts().map { it.label })
+                // Each persisted grant counts against a per-app limit the log file's grant shares,
+                // and a backup file is only touched while the picker's own grant lasts.
+                assertTrue(context.contentResolver.persistedUriPermissions.none { it.uri == Uri.fromFile(exported) })
             }
         }
         exported.delete()
