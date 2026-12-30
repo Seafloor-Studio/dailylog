@@ -113,11 +113,6 @@ class SettingsFragment(
                 val selectedFileUri = result.data?.data
                 if (selectedFileUri != null) {
                     viewModel.importShortcutsLegacy(selectedFileUri)
-                    val contentResolver = requireContext().contentResolver
-                    val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    contentResolver.takePersistableUriPermission(selectedFileUri, takeFlags)
-                    //                TODO("if we didn't get the permissions we needed, ask for permission or have the user select a different file")
                 }
             }
         }
@@ -130,11 +125,6 @@ class SettingsFragment(
                 val selectedFileUri = result.data?.data
                 if (selectedFileUri != null) {
                     viewModel.importShortcuts(selectedFileUri)
-                    val contentResolver = requireContext().contentResolver
-                    val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    contentResolver.takePersistableUriPermission(selectedFileUri, takeFlags)
-                    //                TODO("if we didn't get the permissions we needed, ask for permission or have the user select a different file")
                 }
             }
         }
@@ -158,11 +148,6 @@ class SettingsFragment(
                 val selectedFileUri = result.data?.data
                 if (selectedFileUri != null) {
                     viewModel.exportFileUri = selectedFileUri
-                    val contentResolver = requireContext().contentResolver
-                    val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    contentResolver.takePersistableUriPermission(selectedFileUri, takeFlags)
-                    
                     // Perform the actual JSON export after file selection
                     val error = viewModel.exportShortcuts()
                     if (error != null) {
