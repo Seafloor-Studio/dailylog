@@ -110,6 +110,17 @@ class ShortcutRepositoryInterfaceTest : TestCase() {
         } catch (e: IllegalArgumentException) { }
     }
 
+    // ImportRowException, not just any IllegalArgumentException: the import shows only its
+    // message to the user, and fixed text for anything else.
+    fun testValidateShortcutRowEmptyLabel() {
+        try {
+            makeRepo().validateShortcutRow(arrayOf("", "txt", "0", "TEXT"), 3)
+            fail("Expected ImportRowException")
+        } catch (e: ImportRowException) {
+            assertEquals("Line 3: label must be unique and cannot be empty", e.message)
+        }
+    }
+
     fun testValidateShortcutRowEmptyText() {
         try {
             makeRepo().validateShortcutRow(arrayOf("lbl", "", "0", "TEXT"), 0)

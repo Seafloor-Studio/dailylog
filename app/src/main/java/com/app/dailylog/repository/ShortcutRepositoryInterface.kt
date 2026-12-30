@@ -112,7 +112,7 @@ interface ShortcutRepositoryInterface {
 
     fun validateShortcutRow(shortcutInfo: Array<String>, index: Int): Boolean {
         if (shortcutInfo.size != 4) {
-            throw java.lang.IllegalArgumentException("Line $index: need exactly four values")
+            throw ImportRowException("Line $index: need exactly four values")
         }
         var (label, text, cursor, type) = shortcutInfo
         cursor = cursor.trim()
@@ -120,17 +120,17 @@ interface ShortcutRepositoryInterface {
         val validLabel = isLabelValid(label)
         val validType = ShortcutType.isTypeValid(type)
         if (validType != null && !validType) {
-            throw java.lang.IllegalArgumentException("Line $index: shortcut Type must be one of" +
+            throw ImportRowException("Line $index: shortcut Type must be one of" +
                     " the following: ${ShortcutType.validTypes().contentDeepToString()}")
         }
         if (!validLabel) {
-            throw java.lang.IllegalArgumentException("Line $index: label must be unique and cannot be empty")
+            throw ImportRowException("Line $index: label must be unique and cannot be empty")
         }
         if (!isTextValid(text)) {
-            throw java.lang.IllegalArgumentException("Line $index: text cannot be empty")
+            throw ImportRowException("Line $index: text cannot be empty")
         }
         if (!isCursorValid(cursor, text)) {
-            throw java.lang.IllegalArgumentException("Line $index: cursor must be an int. Cursor " +
+            throw ImportRowException("Line $index: cursor must be an int. Cursor " +
                     "cannot be less than 0 or greater than the length of text.")
         }
         return true
@@ -166,3 +166,6 @@ interface ShortcutRepositoryInterface {
         return results
     }
 }
+
+/** A row of an import file that can't become a shortcut. Its message is written for the user. */
+class ImportRowException(message: String) : IllegalArgumentException(message)

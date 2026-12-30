@@ -21,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -105,6 +106,29 @@ class RepositoryTest {
     fun readFile_missingFile_returnsEmpty() {
         repository.storeFilename(Uri.fromFile(File(context.filesDir, "missing.md")).toString())
         assertEquals("", repository.readFile(true))
+    }
+
+    // A failure's own message names the file's URI, which a toast would put on screen.
+    private fun assertToastWithoutUri(expected: Int, uri: String) {
+        val toast = ShadowToast.getTextOfLatestToast()
+        assertEquals(context.getString(expected), toast)
+        assertFalse(toast.contains(uri))
+    }
+
+    @Test
+    fun readFile_failure_toastDoesNotShowTheUri() {
+        val uri = "content://com.example.nowhere/document/journal-2026.md"
+        repository.storeFilename(uri)
+        assertEquals("", repository.readFile(true))
+        assertToastWithoutUri(com.app.dailylog.R.string.log_not_read, uri)
+    }
+
+    @Test
+    fun saveToFile_failure_toastDoesNotShowTheUri() {
+        val uri = "content://com.example.nowhere/document/journal-2026.md"
+        repository.storeFilename(uri)
+        assertFalse(repository.saveToFile("typed\n", true))
+        assertToastWithoutUri(com.app.dailylog.R.string.log_not_saved, uri)
     }
 
     @Test
@@ -333,8 +357,17 @@ class RepositoryTest {
     }
 
     @Test
+    fun csvExport_failure_toastDoesNotShowTheUri() {
+        val uri = "content://com.example.nowhere/document/shortcuts.csv"
+        assertFalse(repository.exportShortcuts(Uri.parse(uri), listOf(listOf("a", "one", "0", "TEXT"))))
+        assertToastWithoutUri(com.app.dailylog.R.string.shortcuts_not_written, uri)
+    }
+
+    @Test
     fun csvImport_ofMissingFile_returnsNull() {
-        assertNull(repository.importShortcutValuesFromCSV(Uri.fromFile(File(context.filesDir, "nope.csv"))))
+        val uri = Uri.fromFile(File(context.filesDir, "nope.csv"))
+        assertNull(repository.importShortcutValuesFromCSV(uri))
+        assertToastWithoutUri(com.app.dailylog.R.string.shortcuts_not_read, uri.toString())
     }
 
     @Test
